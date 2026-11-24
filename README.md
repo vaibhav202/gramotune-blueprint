@@ -67,3 +67,15 @@ Next sessions: `Continue with the next unchecked item.` After you test something
 ## Ground rules in four lines
 
 Flutter and Dart only, engine included (D-002, D-003). All code and artwork are original; no third-party player's code is copied, and its marks stay out of the name, package id and user-visible strings (D-024). Nothing audible or visual counts as done until evidence or a recorded human check says so (D-025).
+
+## Synthetic fixtures (`test_assets/`)
+
+The test fixtures under `test_assets/` (with `test_assets/manifest.json`) are synthesized audio — sine sweeps with known sample indices — so there are no copyright issues. They feed the PCM golden tests and the gapless suite (docs/08-testing-spec.md §2–4).
+
+To regenerate (needs ffmpeg on the dev machine):
+
+```
+tool/gen_fixtures.sh
+```
+
+This rewrites `test_assets/` and `test_assets/manifest.json` from scratch and verifies the total size stays under ~5 MB. The generator writes the `iTunSMPB` gapless atom into the AAC/M4A fixtures itself (ffmpeg does not emit it). The test in `test/fixtures_test.dart` asserts every manifest entry matches an existing, non-empty file and that the `iTunSMPB` atom is present where expected.

@@ -8,6 +8,26 @@ User-facing release notes are written separately at release time (M4.6, `docs/re
 
 ```
 ### YYYY-MM-DD — <item ids> — <one-line outcome>
+
+
+### 2026-11-24 — M0.5 — Synthetic fixtures committed; manifest test added
+- Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master, pushed to origin
+- Status: ✅ done
+- Changed:
+  - `tool/gen_fixtures.sh` (new): bash entry point that runs `tool/gen_fixtures.py`.
+  - `tool/gen_fixtures.py` (new): synthesizes 24 audio fixtures (0.53 MB) under `test_assets/` plus `test_assets/manifest.json`, per docs/08-testing-spec.md §2. Matrix: FLAC 16/44.1 & 24/96, WAV 16/44.1, MP3 CBR/VBR/no-Xing, AAC M4A, Opus 48 kHz, Vorbis; continuous-sine gapless pairs (FLAC→FLAC, MP3→MP3, AAC→AAC, Opus→Opus); weird files (unicode tags, empty tags, ID3 tags, 0-byte, truncated, wrong extension, tag-only).
+  - `[verify] iTunSMPB`: ffmpeg was confirmed **not** to write the iTunSMPB gapless atom, so the generator injects it itself into the AAC/M4A fixtures as an MP4 `meta`/`hdlr`/`ilst`/`----:com.apple.iTunes:iTunSMPB` freeform box (12-field, 116-char hex string: unused, delay, padding, 16-hex-digit sample count, flags, resynch, zeros).
+  - `test/fixtures_test.dart` (new): asserts every manifest entry matches an existing non-empty file, required fields are present, the iTunSMPB atom is present where expected, and total size is under 5 MB.
+  - `README.md`: documents fixture regeneration (`tool/gen_fixtures.sh`).
+- Evidence:
+  - `tool/gen_fixtures.sh` → 24 fixtures, 0.53 MB total (under 5 MB budget).
+  - `dart test test/fixtures_test.dart` → 5 passed.
+  - `tool/check.sh` → all green (analyze clean, docs 30 files/195 references, host tests 19 + 1 + 2 passed).
+- Decisions: none.
+- Spec changes: MILESTONES M0.5 + **Now** (next: M0.6); README fixtures section. No ADR.
+- Open questions for the owner: none.
+- Next item: M0.6 (after M0.5; choose S1–S7 spike or M1 per owner priority)
+
 - Agent: <tool and model> · Session: <link or id> · Commit or branch: <ref>
 - Status: ✅ done | 🟡 done, human check pending (<docs/human-checks/file.md>) | ⛔ blocked | ⏸ parked
 - Changed: <3–6 bullets: packages and files, what they now do>

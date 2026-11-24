@@ -5,7 +5,7 @@ Live document. The first unchecked item is the next task (AGENTS.md §2). Update
 ## Now
 
 - Phase: **M0 — foundation**
-- Next item: **M0.5** (synthetic fixtures)
+- Next item: **M0.6** (after M0.5; see below)
 - Blocked on owner: nothing for M0.5. The POCO M3 is reachable over `adb` when needed; the CI repository is `https://github.com/vaibhav202/gramotune-blueprint` (Actions green).
 - Human checks pending: none (format: `item → docs/human-checks/<file>.md`)
 
@@ -45,9 +45,11 @@ Live document. The first unchecked item is the next task (AGENTS.md §2). Update
   - Note (2026-11-11): GitHub had a major Actions outage when the first push landed (runs queued with zero jobs for ~30 min); the runs started by themselves once the incident was over.
   - Note: GitHub-hosted Ubuntu runners do **not** expose `/dev/kvm`, so the emulator runs without hardware acceleration (boot ≈ 7 min) — accepted for a nightly job. The runner GPU stack avoids the owner-host `libgfxstream_backend.so` crash entirely (`docs/dev-environment.md`, section 4).
   - Note: `reactivecircus/android-emulator-runner@v2` executes each `script:` line in its own shell (`parseScript` → `sh -c` per line): `cd app` does not persist and a trailing line-continuation backslash becomes a literal argument that makes `flutter test` glob the whole repository (mixed integration and unit tests). Use the action's `working-directory` input and one-line commands.
-- [ ] ⬜ **M0.5 — Synthetic fixtures** · M · 08 §2
+- [x] ✅ **M0.5 — Synthetic fixtures** · M · 08 §2
   - Do: `tool/gen_fixtures.sh` and `test_assets/manifest.json` per 08 §2, including the continuous-sine gapless pairs and the weird-files set. **[verify]** which tool writes `iTunSMPB`; if none does, the generator writes the atom itself.
   - Done when: fixtures are committed (under ~5 MB); a test checks that every manifest entry matches its file; the README explains regeneration.
+  - Status: `tool/gen_fixtures.sh` + `tool/gen_fixtures.py` generate 24 fixtures (0.53 MB) under `test_assets/` with `manifest.json`. Matrix per 08 §2: FLAC 16/44.1 & 24/96, WAV 16/44.1, MP3 CBR/VBR/no-Xing, AAC M4A with injected iTunSMPB, Opus 48 kHz, Vorbis; gapless pairs (FLAC, MP3, AAC+iTunSMPB, Opus) carved from one continuous sine; weird files (unicode tags, empty tags, ID3 tags, 0-byte, truncated, wrong extension, tag-only). Verified ffmpeg writes **no** iTunSMPB, so the generator injects the atom itself (`meta`/`hdlr`/`ilst`/`----:com.apple.iTunes:iTunSMPB`, 12-field 116-char string). `test/fixtures_test.dart` asserts every manifest entry matches an existing non-empty file, required fields are present, iTunSMPB is present where expected, and total size < 5 MB. README explains regeneration.
+  - Evidence: `dart test test/fixtures_test.dart` → 5 passed. `tool/gen_fixtures.sh` → 24 fixtures, 0.53 MB.
 
 ## Spikes (time-boxed; each ends with GO, PIVOT or PARK)
 
