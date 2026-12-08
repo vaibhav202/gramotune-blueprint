@@ -89,6 +89,7 @@ Consequences: the default chain stays bit-transparent, and bit-perfect modes (D-
 Status: proposed · 2026-10-31 · blueprint
 Decision: `audio_service` 0.18 runs its handler in the UI isolate. Our `AudioHandler` only forwards media-session commands to `PlaybackController` and mirrors state back. S4 proves the five lifecycle scenarios in 05 §5.
 Fallbacks if S4 fails: a plugin fork, then a minimal Kotlin shim limited to service plumbing, each through its own ADR.
+S4 result (2026-12-08, `docs/spikes/S4-audio-service.md`): all five scenarios pass or are reduced to a human check, and `AudioServiceActivity` can be the app activity directly in the manifest, so no fork or shim is needed. Owner sign-off to close this ADR.
 
 ### D-009 — Storage strategy
 Status: proposed · 2026-10-31 · blueprint

@@ -1,8 +1,11 @@
+import 'package:audio_service/audio_service.dart';
 import 'package:engine/engine.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'spike/s1_screen.dart';
+import 'spike/s4_handler.dart';
+import 'spike/s4_screen.dart';
 import 'spike/spike_runner_screen.dart';
 
 // Milestone reference for the missing pieces in this placeholder:
@@ -13,7 +16,27 @@ import 'spike/spike_runner_screen.dart';
 const String s2Dir = String.fromEnvironment('S2_DIR');
 const String s3Dir = String.fromEnvironment('S3_DIR');
 
-void main() {
+/// Spike S4: run the audio_service lifecycle harness.
+const bool s4Mode = bool.fromEnvironment('S4');
+
+Future<void> main() async {
+  if (s4Mode) {
+    final handler = await AudioService.init(
+      builder: S4AudioHandler.new,
+      config: const AudioServiceConfig(
+        androidNotificationChannelId: 'app.gramotune.playback',
+        androidNotificationChannelName: 'Playback',
+        androidNotificationOngoing: false,
+      ),
+    );
+    runApp(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: S4Screen(handler: handler),
+      ),
+    );
+    return;
+  }
   if (s3Dir.isNotEmpty) {
     runApp(
       MaterialApp(

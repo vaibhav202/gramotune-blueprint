@@ -10,6 +10,28 @@ User-facing release notes are written separately at release time (M4.6, `docs/re
 ### YYYY-MM-DD — <item ids> — <one-line outcome>
 
 
+### 2026-12-08 — S4 — `audio_service` lifecycle: GO, no Kotlin shim needed
+- Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master
+- Status: ✅ done
+- Changed:
+  - `app/lib/spike/s4_handler.dart` (new): `S4AudioHandler extends BaseAudioHandler`, a thin adapter over the S1 pump (play/pause/seek/skip), mirrored playback state and media item, 3-item fake queue, `audio_session` music configuration with interruption/noisy handling.
+  - `app/lib/spike/s4_screen.dart` (new): control surface and live state.
+  - `app/android/app/src/main/AndroidManifest.xml`: activity is `com.ryanheise.audioservice.AudioServiceActivity` directly; `AudioService` service (`mediaPlayback`) and `MediaButtonReceiver` added (05 §5).
+  - `app/lib/main.dart`: `S4` dart-define entry; `main` is async. `app/integration_test/placeholder_test.dart`: awaits the now-async main.
+- Evidence (Nothing Phone (4a), Android 17):
+  - Scenario 2: HOME + screen off: session stays PLAYING, position 30 s → 180 s over 150 s.
+  - Scenario 3: `am kill` while paused/backgrounded → process gone; relaunch has 0 FATAL EXCEPTION, session idle (no auto-play). The notification record lingered after the kill (M4 follow-up); the queue index is not persisted (M2 owns storage).
+  - Scenario 4: with the screen off, media keys PAUSE → PAUSED, PLAY → PLAYING, NEXT → item B, PREVIOUS → item A.
+  - Scenario 5: after 60 s backgrounded, a PLAY media key resumed playback with no ForegroundServiceStartNotAllowed in logcat.
+  - Scenario 1 (recents swipe) and Bluetooth buttons: 🟡 human checks (adb cannot dismiss the recents card reliably; no Bluetooth hardware).
+  - No Kotlin shim needed: `AudioServiceActivity` in the manifest works → D-008's fallbacks stay unused (owner sign-off pending to close it).
+- Decisions: none changed; D-008 carries an S4 result line.
+- Spec changes: MILESTONES S4 done + **Now** (next: S5); `docs/spikes/S4-audio-service.md` (new report); D-008 note.
+- Open questions for the owner: sign off D-008 (accepted) and the 🟡 human checks (recents swipe, Bluetooth buttons, a phone call during playback).
+- Next item: S5 (storage and intents)
+
+
+
 ### 2026-11-24 → 2026-12-08 — S3 — Gapless boundaries: GO for FLAC, MP3, AAC, Opus
 - Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master
 - Status: ✅ done

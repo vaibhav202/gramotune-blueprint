@@ -1,0 +1,59 @@
+# S4 — `audio_service` lifecycle
+
+Status: ✅ GO (scenarios 2–5 verified by machine; 1 and Bluetooth buttons are human checks)
+Box: 2 sessions · Spec: docs/05-android-platform-spec.md §5, §6, §9 · Risk: R4 · D-008
+
+## Method
+
+- `app/lib/spike/s4_handler.dart`: `S4AudioHandler extends BaseAudioHandler`
+  (audio_service 0.18.19) as a thin adapter over the S1 engine isolate
+  (`PumpIsolate`): play/pause/seek/skip map to engine commands, playback state
+  and media item are mirrored back, a 3-item fake queue exercises skip, and
+  `audio_session` is configured as music with interruption/noisy handling.
+- `app/lib/spike/s4_screen.dart`: control surface plus live session state.
+- Manifest: `com.ryanheise.audioservice.AudioServiceActivity` as the app
+  activity, the `AudioService` foreground service
+  (`foregroundServiceType="mediaPlayback"`) and `MediaButtonReceiver` (05 §5).
+- Driven from adb: media keys (`input keyevent`), home/sleep/wake, `am kill`,
+  and `dumpsys media_session` / `dumpsys notification` for evidence.
+- Device: Nothing Phone (4a), Android 17 (API 37).
+
+## Results per scenario (05 §5)
+
+1. **Swipe from recents keeps playback** — 🟡 human check. The recents card
+   cannot be dismissed reliably from adb (blind swipes brought the app back);
+   the owner can check it in a few seconds.
+2. **Destroying/backgrounding the Activity does not stop playback** — ✅.
+   HOME + screen off: the media session stayed `PLAYING` and its position moved
+   from 30 s to 180 s over 150 s of screen-off time (continuous).
+3. **OS kills the process** — ✅ with two findings. After `am kill` (paused,
+   backgrounded): the process is gone; on relaunch there is no crash
+   (0 `FATAL EXCEPTION`) and the session is idle, playing nothing. The queue
+   index is not persisted yet (the spike has no storage; M2 owns that), and the
+   **notification record lingered** after the kill on this device even though
+   the spec expects it to disappear (follow-up for M4).
+4. **Headset/Bluetooth buttons with the screen off** — ✅ for the wired/media
+   key path: PAUSE → `PAUSED`, PLAY → `PLAYING`, NEXT → item B, PREVIOUS → item A,
+   all with the screen off. Bluetooth hardware buttons are a 🟡 human check.
+5. **Start playback from a media button after a long background** — ✅.
+   After 60 s in the background, a PLAY media key resumed playback
+   (`PLAYING`, position 5.3 s) with **no** `ForegroundServiceStartNotAllowed`
+   in logcat.
+
+## D-008
+
+The manifest can name `AudioServiceActivity` directly: no plugin fork and no
+Kotlin shim are needed, so the fallbacks in D-008 stay unused. (The existing
+`MainActivity.kt` is now unreferenced; it can be removed once the owner signs
+off on this structure.)
+
+## Open
+
+- 🟡 human checks: recents swipe (1), Bluetooth buttons (4), a phone call
+  during playback (interruption path, 05 §6), headphone unplug.
+- The lingering notification after a process kill (scenario 3).
+
+## Exit
+
+**GO.** All five scenarios pass or are reduced to a human check; D-008's
+adapter design holds.

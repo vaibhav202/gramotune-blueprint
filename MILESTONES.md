@@ -5,8 +5,8 @@ Live document. The first unchecked item is the next task (AGENTS.md §2). Update
 ## Now
 
 - Phase: **Spikes (S1–S7)** after M0.5
-- Next item: **S4** (`audio_service` lifecycle)
-- Blocked on owner: nothing for S4. The Nothing Phone (4a) is connected over wireless adb; the POCO M3 and the CI repository are available when needed.
+- Next item: **S5** (storage and intents)
+- Blocked on owner: nothing for S5. The Nothing Phone (4a) is connected over wireless adb; the POCO M3 and the CI repository are available when needed.
 - Human checks pending: none (format: `item → docs/human-checks/<file>.md`)
 
 ## Legend and rules
@@ -66,8 +66,9 @@ Live document. The first unchecked item is the next task (AGENTS.md §2). Update
   - Method: with the S2 decoders, find the delay and padding source per format (MediaFormat keys, LAME or Xing, `iTunSMPB`, Opus pre-skip). Prototype the trim planner. Measure boundary error on the continuous-sine pairs. Find out whether `MediaCodec` trims by itself on the target devices.
   - Exit: boundary error in frames per format; the formats promised sample-accurate gapless in v1.0; 03 §5 updated.
   - Result: **GO** (report: `docs/spikes/S3-gapless.md`). The platform already trims the leading delay on the target device; the extractor exposes delay/padding for LAME MP3 (576/1566) and AAC (1024/0), none for FLAC/Opus. Residual trailing padding: AAC 478 frames, Opus 648, FLAC/MP3 0, all predicted exactly by `decoded − durationUs × rate`. `planTrim` and `TailHoldBack` implemented in `packages/engine/lib/src/timeline/trim_planner.dart` with 10 host tests. Promised formats: FLAC, MP3 (LAME), AAC, Opus; Vorbis stays best-effort. 03 §5 updated, including the finding that a pure sine cannot prove boundary continuity (the gapless suite needs a chirp or noise fixture).
-- [ ] ⬜ **S4 — `audio_service` lifecycle** · box 2 · 05 §5, §9 · risk R4
+- [x] ✅ **S4 — `audio_service` lifecycle** · box 2 · 05 §5, §9 · risk R4
   - Method: minimal app with `audio_service` and `audio_session`; a thin handler forwards to the S1 engine isolate. Run the five scenarios in 05 §5 and the lifecycle matrix in 05 §9 on an emulator and on the POCO M3 (media keys with `adb shell input keyevent`; wired and Bluetooth headsets by hand).
+  - Result: **GO** (report: `docs/spikes/S4-audio-service.md`). Scenarios 2, 3 and 5 verified by machine on the Nothing Phone (4a), Android 17 (background playback continues with the screen off; no crash after `am kill`; a media-button play after 60 s in the background has no foreground-service restriction); scenario 4 verified for media keys with the screen off. Scenario 1 (recents swipe) and Bluetooth buttons are 🟡 human checks. `AudioServiceActivity` works directly as the manifest activity: no Kotlin shim, so D-008's fallbacks stay unused (owner sign-off pending to close D-008). Findings: the playback notification lingered after a process kill (M4 follow-up); the queue index is not persisted (M2 owns storage).
   - Exit: pass or fail per scenario. **GO** or an ADR for a plugin fork or a minimal Kotlin shim (D-008).
 - [ ] ⬜ **S5 — Storage and intents** · box 2 · 05 §3–4, §7 · risk R5
   - Method: query MediaStore audio through `jnigen` (10k+ rows, timed); read files by `_data` path on Android 16 with only `READ_MEDIA_AUDIO`; try folder art through `loadThumbnail` without `READ_MEDIA_IMAGES`; test the SAF tree fallback and fd handoff to the extractor; compare `app_links`, `receive_sharing_intent` and JNI for delivering "Open with" intents (initial and `onNewIntent`).

@@ -19,7 +19,7 @@ void main() {
   testWidgets('placeholder renders with the active flavor', (
     WidgetTester tester,
   ) async {
-    app.main();
+    await app.main();
     await tester.pumpAndSettle();
 
     expect(
