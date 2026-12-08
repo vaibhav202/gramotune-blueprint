@@ -21,5 +21,7 @@ DART="$(resolve_dart)"
 echo "==> ffigen: AAudio (packages/engine)"
 ( cd packages/engine && "$DART" run tool/ffigen_aaudio.dart )
 
-# S2: ( cd packages/engine && "$DART" run tool/ffigen_mediandk.dart )
+echo "==> ffigen: NDK media (packages/engine)"
+( cd packages/engine && "$DART" run tool/ffigen_mediandk.dart )
+
 # S5: ( cd packages/platform_android && "$DART" run tool/jnigen_android.dart )

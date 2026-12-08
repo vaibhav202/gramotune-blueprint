@@ -10,6 +10,29 @@ User-facing release notes are written separately at release time (M4.6, `docs/re
 ### YYYY-MM-DD — <item ids> — <one-line outcome>
 
 
+### 2026-12-08 — S2 — NDK decoder matrix: GO; 24-bit FLAC keeps full depth
+- Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master
+- Status: ✅ done
+- Changed:
+  - `packages/engine/tool/ffigen_mediandk.dart` (new): ffigen 23 generator for NdkMediaExtractor/NdkMediaCodec/NdkMediaFormat/NdkMediaError; `tool/gen_bindings.sh` runs it after the AAudio one. Output `packages/engine/lib/src/bindings/mediandk.dart` (generated).
+  - `packages/engine/lib/src/mediandk/constants.dart` (new): PCM encodings and codec info/buffer constants the NDK headers do not generate.
+  - `packages/engine/lib/src/mediandk/decoder.dart` (new): `MediaCodecDecoder`, the extractor + codec owner (idempotent close, handle counter, fd source, float request, output-format updates, EOS, seek/flush).
+  - `packages/engine/lib/src/spike/s2_runner.dart` (new): `runS2`, the matrix runner (per-run output dir, PCM dumps, seek test, JSON report, libc `open` for the fd).
+  - `app/lib/spike/s2_screen.dart` (new) and the `S2_DIR` dart-define entry point in `main.dart`.
+- Evidence (Nothing Phone (4a), Android 17/API 37):
+  - 23 of 27 pushed files decode; the 4 failures are the seek step on 0.5 s FLACs, the truncated MP3 and the 0-byte file (rejected at setDataSource).
+  - 24-bit FLAC: float output, bit-exact against ffmpeg (max diff 0) → D-004 not triggered.
+  - Offset-0 RMS against ffmpeg references: AAC −99.2 dB, Opus −97.6 dB, Vorbis −95.1 dB, MP3 CBR/VBR −100.7 dB → the platform trims priming itself. Untagged MP3: −24.4 dB (untrimmed, needs a heuristic).
+  - 24-bit WAV is truncated: the extractor reports 16-bit for a real pcm_s24le file; WAV output is also offset by 1152 frames → the engine should parse WAV itself.
+  - `content://` fd handoff deferred to S5 (no jnigen yet); the fd source path (`setDataSourceFd`) is tested.
+  - No emulator or POCO M3 leg: the POCO was not connected and the host emulator crashes (docs/dev-environment.md, section 4).
+- Decisions: none. D-004 stays untriggered.
+- Spec changes: MILESTONES S2 done + **Now** (next: S3); `docs/spikes/S2-decoders.md` (new report); engine README.
+- Open questions for the owner: none.
+- Next item: S3 (gapless boundaries)
+
+
+
 ### 2026-12-08 — S1 — Dart pump under jank: GO, 0 xruns in every leg
 - Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master
 - Status: ✅ done

@@ -9,6 +9,8 @@
 library;
 
 export 'src/aaudio/output.dart' show AAudioOutput, AaudioException;
+export 'src/mediandk/decoder.dart' show MediaCodecDecoder, MediaNdkException;
 export 'src/spike/pump_isolate.dart'
     show PumpConfig, PumpIsolate, PumpSetup, PumpStats;
+export 'src/spike/s2_runner.dart' show runS2;
 export 'src/spike/sine_source.dart' show SineSource;

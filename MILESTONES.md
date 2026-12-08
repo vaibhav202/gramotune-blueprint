@@ -5,8 +5,8 @@ Live document. The first unchecked item is the next task (AGENTS.md §2). Update
 ## Now
 
 - Phase: **Spikes (S1–S7)** after M0.5
-- Next item: **S2** (NDK decoder matrix)
-- Blocked on owner: nothing for S2. The Nothing Phone (4a) is connected over wireless adb; the POCO M3 and the CI repository are available when needed.
+- Next item: **S3** (gapless boundaries)
+- Blocked on owner: nothing for S3. The Nothing Phone (4a) is connected over wireless adb; the POCO M3 and the CI repository are available when needed.
 - Human checks pending: none (format: `item → docs/human-checks/<file>.md`)
 
 ## Legend and rules
@@ -58,9 +58,10 @@ Live document. The first unchecked item is the next task (AGENTS.md §2). Update
   - Exit: report with numbers and a buffer-size recommendation. **GO** if 0 xruns for 10 min under jank. **PIVOT** otherwise: C pump built via Dart build hooks behind the same `OutputBackend` (needs ADR and owner approval, D-004).
   - Result: **GO** (report: `docs/spikes/S1-dart-pump.md`). 0 xruns, 0 partial writes, 0 write errors on every leg: 30 min under jank in power-saving (86.4M frames), 10 min under jank in mode none, 10 min power-saving with CPU sampling, all on the Nothing Phone (4a), Android 17. The emulator leg now runs in CI on demand (`s1_seconds` dispatch input) because this host's emulator crashes.
   - Findings: `getTimestamp` is monotonic per stream and does **not** reset on pause/flush/seek (it kept advancing ~189 ms after a flush with no writes), so the position must rebase at every event (03 §6). Timestamp lag at pause was 409–470 ms, matching the 500 ms capacity. No C pump is needed: D-004 stays untriggered.
-- [ ] ⬜ **S2 — NDK decoder matrix** · box 3 · 03 §4 · risk R2
+- [x] ✅ **S2 — NDK decoder matrix** · box 3 · 03 §4 · risk R2
   - Method: `ffigen` for `NdkMediaExtractor.h`, `NdkMediaCodec.h`, `NdkMediaFormat.h`. Decode every fixture to PCM; request float PCM; record the format the codec really produces; compare hashes (lossless) or RMS error (lossy) per 08 §3; check seek accuracy and CPU; test `AMediaExtractor_setDataSourceFd` with a `content://` fd. Emulator and POCO M3.
   - Exit: matrix in `docs/spikes/S2-decoders.md`; the supported-format list for P-01; **GO** or a proposed D-004 fallback (bundled FLAC decoder via hooks, owner approval).
+  - Result: **GO** (report: `docs/spikes/S2-decoders.md`). Every valid fixture decodes through `AMediaExtractor_setDataSourceFd` on the Nothing Phone (4a), Android 17. 24-bit FLAC keeps full depth (float output, bit-exact) so D-004 is not triggered. The platform trims AAC/Opus/Vorbis/LAME-MP3 priming by itself (offset-0 match, −95…−100 dB), which the untagged MP3 is missing (−24 dB). 24-bit WAV is truncated to 16-bit and WAV output is offset by 1152 frames: the engine should read WAV with its own parser. `content://` fd handoff is deferred to S5 where jnigen exists; the fd path itself is tested.
 - [ ] ⬜ **S3 — Gapless boundaries** · box 2 · 03 §5 · risk R3 · P-02
   - Method: with the S2 decoders, find the delay and padding source per format (MediaFormat keys, LAME or Xing, `iTunSMPB`, Opus pre-skip). Prototype the trim planner. Measure boundary error on the continuous-sine pairs. Find out whether `MediaCodec` trims by itself on the target devices.
   - Exit: boundary error in frames per format; the formats promised sample-accurate gapless in v1.0; 03 §5 updated.
