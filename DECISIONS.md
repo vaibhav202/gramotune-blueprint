@@ -34,6 +34,7 @@ Blueprint approval: the owner's first instruction to an agent should say "go wit
 | D-023 | Unified library identity: local, remote, cached | accepted | |
 | D-024 | Reference projects are UX references only | accepted | |
 | D-025 | Evidence-first testing and human checks | accepted | |
+| D-026 | Vendored `audio_service` patch for the headset long press | accepted | |
 
 ## Template
 
@@ -162,3 +163,9 @@ Decision: Fooyin (GPL-3.0) and Audacious (BSD-2-Clause core, plugins under mixed
 ### D-025 — Evidence-first testing
 Status: accepted · 2026-10-31 · blueprint
 Decision: agents cannot hear audio or see a device screen, so every audio and timing claim needs machine evidence (hashes, counters, timeline summaries). Anything else gets a human-check file and the 🟡 status until the owner records a result (08 §12).
+
+### D-026 — Vendored `audio_service` patch for the headset long press
+Status: accepted · 2026-12-09 · owner decision
+Context: Android's convention is that holding the wired-remote button opens the voice assistant. `audio_service` 0.18's `MediaButtonReceiver` consumes every key event (`onMediaButtonEvent` returns true, repeats included), so the long press never reaches the system gesture and nothing in Dart can un-consume it (S4, `docs/spikes/S4-audio-service.md`).
+Decision: vendor the MIT-licensed plugin in `third_party/audio_service` (a copy of 0.18.19 with no example/test folders) and patch its `AudioService.java` so key repeats (`getRepeatCount() > 0`) are not consumed. The app depends on the vendored copy through `dependency_overrides` in the root `pubspec.yaml`; `third_party/audio_service/PATCH.md` documents the exact diff. Upstreaming the change is encouraged; when a release includes it, delete the vendored copy and the override.
+Consequences: we own a patched copy of a dependency and must re-apply the patch when the plugin updates (record the version in ARCHITECTURE §12). The patch is two lines and MIT allows it.

@@ -62,7 +62,10 @@ never reaches the system gesture and nothing in Dart can un-consume it. With
 the current detector a hold does at most one toggle and the release burst does
 nothing. Fully giving the long press back needs a plugin change (ignore
 events with `repeatCount > 0`) - a fork or upstream patch, which D-008 makes an
-ADR question for the owner.
+ADR question for the owner. **D-026 accepted 2026-12-09**: the plugin is
+vendored in `third_party/audio_service` with exactly that patch
+(`PATCH.md`), and repeats are no longer consumed. Owner retest of the
+assistant gesture pending.
 
 ## Open
 

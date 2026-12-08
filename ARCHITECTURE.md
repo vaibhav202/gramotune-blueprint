@@ -116,7 +116,7 @@ Checked against pub.dev, the Flutter release archive and the installed Android S
 | Android build | Gradle / AGP / Kotlin | 9.3.1 / 9.1.0 / 2.4.0 | Flutter 3.47.9 template defaults; `compileSdk` 37 (permission_handler_android 14.1.1 needs it), `targetSdk` 36, NDK 28.2.13676358, JDK 17 minimum (JDK 25 works) |
 | FFI | `ffi`, `ffigen` | 2.2.0, 23.0.0 | Bindings for `aaudio/AAudio.h`, `media/NdkMediaCodec.h`, `media/NdkMediaExtractor.h`, `media/NdkMediaFormat.h`. ffigen 23 deprecates YAML config; M0.2 uses the Dart generator API |
 | JNI | `jni`, `jnigen` | 1.1.2, 1.0.1 | Android Java APIs without our own Kotlin. The blueprint expected the 0.16.x line; current is 1.0.1, so S5 re-verifies config and API (D-012) |
-| Service | `audio_service`, `audio_session` | 0.18.19, 0.2.4 | Single-isolate model; check forks only if upstream blocks us |
+| Service | `audio_service`, `audio_session` | 0.18.19 (vendored, D-026), 0.2.4 | Single-isolate model; `third_party/audio_service` is a patched copy (headset long-press) via `dependency_overrides` |
 | DB | `drift`, `drift_flutter`, `sqlite3` | 2.35.3, 0.3.1, 3.9.0 | `sqlite3_flutter_libs` 0.6.0+eol is EOL and appears only as a `drift_flutter` shim; FTS5 checked in M2.1 |
 | Metadata | `audio_metadata_reader`, `metadata_audio` | 1.8.1, 0.9.6 | Candidates only; decided in M2.3 behind a `MetadataReader` interface |
 | State, routing | `flutter_riverpod`, `go_router` | 3.4.3, 18.1.3 | D-017; go_router 18 needs Flutter 3.44 or newer (satisfied) |
