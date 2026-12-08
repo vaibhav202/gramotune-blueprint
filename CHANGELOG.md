@@ -28,7 +28,7 @@ User-facing release notes are written separately at release time (M4.6, `docs/re
   - 10 min under jank, power-saving: **0 xruns**, 0 partial, 0 errors, CPU 3.5–7.4 %.
   - Timestamp probe (pause/flush/seek/resume): the AAudio frame position is monotonic per stream and never resets; after a flush it advanced 9,072 frames (~189 ms) with no writes. Lag behind frames written: 409–470 ms. Conclusion recorded in the report: rebase position at every pause/flush/seek.
   - `dart test` in packages/engine: 3 passed; `tool/check.sh` all green (host tests 19+1+3+2).
-  - The emulator leg could not run on this host (documented emulator crash); it runs in CI on demand instead and records xruns without asserting them (docs/08 §8).
+  - The emulator leg could not run on this host (documented emulator crash) and two CI dispatches on 2026-12-08 could not boot the KVM-less emulator within the timeout (600 s default, then 1200 s). No emulator xrun number is recorded; the device legs are the evidence. The wiring stays for on-demand runs (docs/08 §8).
 - Decisions: none. D-004 stays untriggered (no C pump needed).
 - Spec changes: MILESTONES S1 done + **Now** (next: S2); `docs/spikes/S1-dart-pump.md` (new report); engine README.
 - Open questions for the owner: none.

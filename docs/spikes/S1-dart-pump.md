@@ -91,4 +91,9 @@ Recommendations:
 - Position must rebase on every pause/flush/seek (see above).
 
 The emulator leg runs in CI on demand (`s1_seconds` dispatch input); the
-KVM-less emulator records xruns without asserting them (docs/08 §8).
+KVM-less emulator records xruns without asserting them (docs/08 §8). Two
+dispatches on 2026-12-08 could not complete it: the emulator failed to boot
+within the timeout both times (600 s default, then 1200 s), while the same
+runner booted it in 434 s on 2026-11-11. No emulator xrun number is recorded;
+the device legs above are the evidence. The nightly emulator job has the same
+intermittent boot-timeout issue on hosted runners.
