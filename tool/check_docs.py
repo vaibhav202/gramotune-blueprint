@@ -48,6 +48,8 @@ for dirpath, _dirs, files in os.walk(ROOT):
     rel_parts = [p for p in os.path.relpath(dirpath, ROOT).split(os.sep) if p not in (".", "")]
     if any(part.startswith(".") for part in rel_parts):
         continue  # skip hidden directories such as .git and .dart_tool
+    if "third_party" in rel_parts:
+        continue  # vendored third-party docs are not ours (D-026)
     for name in files:
         if name.endswith(".md"):
             md_files.append(os.path.relpath(os.path.join(dirpath, name), ROOT))

@@ -127,6 +127,8 @@ bool _isSkipped(String relative) {
         part == '.dart_tool' ||
         part == '.gradle' ||
         part == '.idea' ||
+        // Vendored third-party code is not hand-written by us (D-026).
+        part == 'third_party' ||
         part == 'build',
   );
 }
