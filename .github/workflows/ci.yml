@@ -4,17 +4,14 @@
 #    fixtures, docs cross-references, all host tests) on every push and pull
 #    request, then uploads the play-flavor debug APK as an artifact.
 #  - `emulator-nightly` runs the stub integration test on a GitHub-hosted
-#    emulator. It runs nightly and can also be started by hand. It runs on the
-#    runner's GPU/driver stack, which avoids the owner-host emulator crash
-#    documented in docs/dev-environment.md §4.
+#    emulator. On demand only (owner decision 2026-12-09: no nightly until the
+#    app is usable). It runs on the runner's GPU/driver stack, which avoids the
+#    owner-host emulator crash documented in docs/dev-environment.md §4.
 name: CI
 
 on:
   push:
   pull_request:
-  schedule:
-    # 03:00 UTC every day.
-    - cron: "0 3 * * *"
   workflow_dispatch:
     inputs:
       s1_seconds:
@@ -66,9 +63,10 @@ jobs:
           if-no-files-found: error
 
   emulator-nightly:
-    # Nightly and manual only; the stub integration test does not need to gate
-    # every push (docs/08-testing-spec.md §1: nightly and milestone branches).
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    # On demand only (owner decision 2026-12-09, no nightly for now); the stub
+    # integration test does not need to gate every push
+    # (docs/08-testing-spec.md §1).
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

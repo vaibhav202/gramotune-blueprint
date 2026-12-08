@@ -14,7 +14,7 @@ Status: v0.1 (2026-10-31). Agents cannot hear audio or see a device screen, so t
 | Soak and battery | `tool/soak.sh <device>` (adb) | device | 30-minute screen-off run, battery drain |
 | Human checks | `docs/human-checks/*.md` | owner | gapless by ear, fades, skin look, ergonomics |
 
-`tool/check.sh` runs analyze, format check, boundary check, token check, docs check and all host tests. CI runs it on every push and runs the emulator integration job nightly and on milestone branches.
+`tool/check.sh` runs analyze, format check, boundary check, token check, docs check and all host tests. CI runs it on every push and runs the emulator integration job on demand and on milestone branches (the nightly cron was dropped by the owner on 2026-12-09 until the app is usable).
 
 ## 2. Fixtures (`test_assets/`)
 
@@ -72,7 +72,7 @@ Unit tests per the library spec §10, plus benchmarks on the synthetic 50k libra
 Scenarios: first-run permission flow (with granted permissions pre-set by `adb`), scan a pushed fixture folder, play, pause, seek, skip, queue operations, kill and relaunch restore, "Open with" intent via `adb shell am start`, notification actions via `adb shell cmd media_session` where available **[verify]**.
 Emulators prove functional behavior only; glitch-free output is judged on real hardware.
 
-Host note (2026-11-08): the emulator installed on the development host crashes inside `libgfxstream_backend.so` under every GPU backend, so integration tests currently run on the POCO M3 (`docs/dev-environment.md`, section 4). Keep the command device-agnostic (`-d <id>`); the nightly CI job (M0.4) supplies its own emulator.
+Host note (2026-11-08): the emulator installed on the development host crashes inside `libgfxstream_backend.so` under every GPU backend, so integration tests currently run on the POCO M3 (`docs/dev-environment.md`, section 4). Keep the command device-agnostic (`-d <id>`); the CI emulator job (M0.4) supplies its own emulator.
 
 ## 9. Soak and battery protocol (`tool/soak.sh`)
 

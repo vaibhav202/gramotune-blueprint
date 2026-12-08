@@ -10,6 +10,21 @@ User-facing release notes are written separately at release time (M4.6, `docs/re
 ### YYYY-MM-DD — <item ids> — <one-line outcome>
 
 
+### 2026-12-09 — CI housekeeping — nightly removed; emulator job on demand only
+- Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master
+- Status: ✅ done
+- Changed:
+  - `.github/workflows/ci.yml`: removed the `schedule` cron; the emulator job now runs only on `workflow_dispatch` (owner decision: no nightly until the app is usable).
+  - `MILESTONES.md` M0.4 status/note, `README.md`, `docs/08-testing-spec.md` §1 and §8, `docs/dev-environment.md` updated to match.
+- Evidence:
+  - The last push run (48145139344) is green; the emulator job has been failing at boot on hosted runners (no KVM) since it is not needed now.
+- Decisions: none (owner instruction; not an ADR).
+- Spec changes: the docs listed above.
+- Open questions for the owner: none.
+- Next item: S5 (storage and intents)
+
+
+
 ### 2026-12-08 — S4 — `audio_service` lifecycle: GO, no Kotlin shim needed
 - Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master
 - Status: ✅ done
