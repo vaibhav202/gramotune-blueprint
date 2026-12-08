@@ -53,6 +53,17 @@ off on this structure.)
 A phone call during playback pauses and resumes after the call ends: ✅
 (owner, 2026-12-09). Headphone unplug is still open.
 
+## Voice assistant on a long press
+
+The Android convention is that holding the wired-remote button opens the voice
+assistant. Our app overlaps it: `audio_service`'s `MediaButtonReceiver`
+consumes the key (`onMediaButtonEvent` always returns true), so the long press
+never reaches the system gesture and nothing in Dart can un-consume it. With
+the current detector a hold does at most one toggle and the release burst does
+nothing. Fully giving the long press back needs a plugin change (ignore
+events with `repeatCount > 0`) - a fork or upstream patch, which D-008 makes an
+ADR question for the owner.
+
 ## Open
 
 - Headphone unplug (owner, 2026-12-09): **did not pause** before the fix. Root
