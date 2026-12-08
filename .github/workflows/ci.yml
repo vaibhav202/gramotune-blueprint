@@ -91,6 +91,9 @@ jobs:
           api-level: 34
           arch: x86_64
           profile: pixel_5
+          # No KVM on hosted runners: boots took 434 s on the best run and
+          # over 600 s on others, so allow 20 minutes before failing.
+          emulator-boot-timeout: 1200
           # The action splits `script` into per-line shells, so `cd app` would
           # not persist and a trailing backslash becomes a literal argument
           # (which makes flutter glob the whole repository). Use the action's
