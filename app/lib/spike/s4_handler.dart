@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:engine/engine.dart';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 
 /// Spike S4 handler (docs/05-android-platform-spec.md §5, §6, §9):
 /// a thin `audio_service` adapter over the S1 engine isolate.
@@ -77,6 +78,7 @@ final class S4AudioHandler extends BaseAudioHandler {
 
   void _log(String message) {
     // Visible in logcat under the flutter tag during the spike.
+    debugPrintSynchronously('S4_EVENT $message');
     playbackState.add(playbackState.value.copyWith(errorMessage: message));
   }
 
@@ -105,6 +107,10 @@ final class S4AudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> play() async {
+    // Activate the session: becoming-noisy events and double/triple headset
+    // clicks (next/previous) are only routed to an active session.
+    final session = await AudioSession.instance;
+    await session.setActive(true);
     if (!_started) {
       await _pump.start(
         const PumpConfig(durationSeconds: 0),
@@ -142,6 +148,8 @@ final class S4AudioHandler extends BaseAudioHandler {
   Future<void> pause() async {
     if (_started) _pump.command('pause');
     _broadcast(playing: false);
+    final session = await AudioSession.instance;
+    await session.setActive(false);
   }
 
   @override
@@ -162,6 +170,7 @@ final class S4AudioHandler extends BaseAudioHandler {
   @override
   Future<void> skipToNext() async {
     _index = (_index + 1) % _queue.length;
+    _log('skipToNext -> ${_queue[_index].title}');
     mediaItem.add(_queue[_index]);
   }
 

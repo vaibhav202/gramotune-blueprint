@@ -13,10 +13,11 @@
 | 1 | Play, then swipe the app away from recents | Playback keeps running, notification stays | ✅ | Background audio works |
 | 2 | With a Bluetooth headset connected, press its play/pause button | Play/pause toggles playback | ✅ | Play/pause works (next/previous not exercised) |
 | 3 | Play, then receive or place a phone call; end it | Pauses for the call, resumes after it | ✅ | Auto pause, plays again when the call disconnects |
-| 4 | Unplug wired headphones during playback | Pauses, never auto-resumes | ⬜ not checked | |
+| 4 | Unplug wired headphones during playback | Pauses, never auto-resumes | ❌ then fixed, retest needed | 2026-12-09: did not pause. Cause: the handler never called `setActive`, and audio_session registers the noisy receiver only while the session is active. Fixed in `s4_handler.dart`; the receiver is now registered. |
+| 5 | Double-click the IEM center button | Next track | ❌ then fixed, retest needed | Single click works (play/pause). Media-key NEXT works from adb. The double-click mapping depends on an active session; retest after the same fix, with `S4_EVENT` lines in logcat. |
 
 ## Result
 
-- Overall: ✅ pass for the three checks recorded (the headphone-unplug check is still open)
+- Overall: 🟡 pass with notes: three checks pass; the unplug and double-click checks need a retest after the session-activation fix
 - Recorded by: Vaibhav, 2026-12-09
 - Follow-ups: none from these results

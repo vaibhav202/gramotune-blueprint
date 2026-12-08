@@ -23,7 +23,8 @@ User-facing release notes are written separately at release time (M4.6, `docs/re
   - Scenario 3: `am kill` while paused/backgrounded → process gone; relaunch has 0 FATAL EXCEPTION, session idle (no auto-play). The notification record lingered after the kill (M4 follow-up); the queue index is not persisted (M2 owns storage).
   - Scenario 4: with the screen off, media keys PAUSE → PAUSED, PLAY → PLAYING, NEXT → item B, PREVIOUS → item A.
   - Scenario 5: after 60 s backgrounded, a PLAY media key resumed playback with no ForegroundServiceStartNotAllowed in logcat.
-  - Scenario 1 (recents swipe), Bluetooth play/pause and a call interruption (pause, resume on disconnect) were confirmed by the owner on 2026-12-09; results in `docs/human-checks/S4-audio-service.md`. Headphone unplug remains open.
+  - Scenario 1 (recents swipe), Bluetooth play/pause and a call interruption (pause, resume on disconnect) were confirmed by the owner on 2026-12-09; results in `docs/human-checks/S4-audio-service.md`.
+  - Owner-reported bug the same day: unplugging wired earbuds did not pause, and the IEM center-button double-click did not skip. Cause: the handler never activated the audio session (`setActive`), and audio_session only registers the `AUDIO_BECOMING_NOISY` receiver while it is active; the platform also routes multi-click headset commands only to an active session. Fixed in `s4_handler.dart` (setActive on play/pause, `S4_EVENT` logging); the receiver is confirmed registered. Retest pending.
   - No Kotlin shim needed: `AudioServiceActivity` in the manifest works → D-008's fallbacks stay unused (owner sign-off pending to close it).
 - Decisions: none changed; D-008 carries an S4 result line.
 - Spec changes: MILESTONES S4 done + **Now** (next: S5); `docs/spikes/S4-audio-service.md` (new report); D-008 note.

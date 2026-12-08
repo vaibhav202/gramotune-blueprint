@@ -55,7 +55,14 @@ A phone call during playback pauses and resumes after the call ends: ✅
 
 ## Open
 
-- ⬜ Human checks left: headphone unplug (becoming noisy, never auto-resumes).
+- Headphone unplug (owner, 2026-12-09): **did not pause** before the fix. Root
+  cause: the handler never activated the audio session, and audio_session
+  registers `AUDIO_BECOMING_NOISY` only while the session is active. `play()`
+  and `pause()` now call `setActive(true/false)`; the receiver is confirmed
+  registered afterward. Retest needed.
+- IEM center-button double-click (next): single click works; the double-click
+  mapping also depends on an active session. Retest after the same fix;
+  `S4_EVENT` lines in logcat show what the handler receives.
 - The lingering notification after a process kill (scenario 3).
 
 ## Exit
