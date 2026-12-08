@@ -16,6 +16,7 @@
 | 4 | Unplug wired headphones during playback | Pauses, never auto-resumes | ✅ after the fix | 2026-12-09: did not pause. Cause: the handler never called `setActive`, and audio_session registers the noisy receiver only while the session is active. Fixed in `s4_handler.dart`; the receiver is now registered. |
 | 5 | Double-click the IEM center button | Next track | ✅ after the fix | 2026-12-09: the app now detects multi-clicks itself (`MultiClickDetector`): double = next (verified with rapid adb toggles), hold = one toggle (verified with 8 repeats). Triple = previous needs a real-button retest: adb key events are too slow to reproduce the timing. |
 | 6 | Unplug the IEM after the fix | Pause | ✅ | Owner, 2026-12-09: "Unplugging pause the tune". |
+| 7 | Hold the center button | No toggle storm | 🔄 fixed, retest needed | Owner saw: pause during the hold, play again on release. Cause: the first key repeat arrives at ~500 ms, after the 300 ms window, so the press resolved as a toggle and the release burst as another. Now a repeat burst resolves to nothing (`MultiClickDetector`); a hold pauses once at the press and nothing on release. |
 
 ## Result
 

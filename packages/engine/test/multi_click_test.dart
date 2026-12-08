@@ -26,12 +26,12 @@ void main() {
       expect(d.resolve(), Gesture.previous);
     });
 
-    test('a held button (key repeats) is one toggle, never a storm', () {
+    test('a held button (key repeats) resolves to nothing, never a storm', () {
       final d = MultiClickDetector();
       for (var i = 0; i < 50; i++) {
         d.click();
       }
-      expect(d.resolve(), Gesture.toggle);
+      expect(d.resolve(), isNull);
       expect(d.resolve(), isNull); // reset: no second gesture
     });
 

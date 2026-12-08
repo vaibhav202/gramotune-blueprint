@@ -65,7 +65,9 @@ A phone call during playback pauses and resumes after the call ends: ✅
   (`MultiClickDetector` in the engine): 1 = toggle, 2 = next, 3 = previous,
   4+ (hold) = one toggle. Double-click and hold verified with rapid adb key
   events; triple-click needs a real-button retest (adb events are too slow to
-  reproduce the timing).
+  reproduce the timing). A hold still toggles once when the press resolves
+  (the first repeat arrives at ~500 ms, after the 300 ms window), but the
+  release burst now resolves to nothing, so it no longer toggles a second time.
 - The lingering notification after a process kill (scenario 3).
 
 ## Exit

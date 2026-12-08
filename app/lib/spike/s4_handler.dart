@@ -125,9 +125,12 @@ final class S4AudioHandler extends BaseAudioHandler {
   void _mediaClick({required bool playRequested}) {
     if (!_multiClick.pending) _firstClickWantsPlay = playRequested;
     _multiClick.click();
+    _log('click (want play: $playRequested)');
     _clickTimer?.cancel();
     _clickTimer = Timer(_multiClick.window, () {
-      switch (_multiClick.resolve()) {
+      final gesture = _multiClick.resolve();
+      _log('gesture: $gesture');
+      switch (gesture) {
         case Gesture.toggle:
           unawaited(_firstClickWantsPlay ? _playNow() : _pauseNow());
         case Gesture.next:
