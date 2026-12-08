@@ -23,7 +23,7 @@ User-facing release notes are written separately at release time (M4.6, `docs/re
   - Scenario 3: `am kill` while paused/backgrounded → process gone; relaunch has 0 FATAL EXCEPTION, session idle (no auto-play). The notification record lingered after the kill (M4 follow-up); the queue index is not persisted (M2 owns storage).
   - Scenario 4: with the screen off, media keys PAUSE → PAUSED, PLAY → PLAYING, NEXT → item B, PREVIOUS → item A.
   - Scenario 5: after 60 s backgrounded, a PLAY media key resumed playback with no ForegroundServiceStartNotAllowed in logcat.
-  - Scenario 1 (recents swipe) and Bluetooth buttons: 🟡 human checks (adb cannot dismiss the recents card reliably; no Bluetooth hardware).
+  - Scenario 1 (recents swipe), Bluetooth play/pause and a call interruption (pause, resume on disconnect) were confirmed by the owner on 2026-12-09; results in `docs/human-checks/S4-audio-service.md`. Headphone unplug remains open.
   - No Kotlin shim needed: `AudioServiceActivity` in the manifest works → D-008's fallbacks stay unused (owner sign-off pending to close it).
 - Decisions: none changed; D-008 carries an S4 result line.
 - Spec changes: MILESTONES S4 done + **Now** (next: S5); `docs/spikes/S4-audio-service.md` (new report); D-008 note.

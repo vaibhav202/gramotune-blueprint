@@ -20,9 +20,9 @@ Box: 2 sessions · Spec: docs/05-android-platform-spec.md §5, §6, §9 · Risk:
 
 ## Results per scenario (05 §5)
 
-1. **Swipe from recents keeps playback** — 🟡 human check. The recents card
-   cannot be dismissed reliably from adb (blind swipes brought the app back);
-   the owner can check it in a few seconds.
+1. **Swipe from recents keeps playback** — ✅ (owner, 2026-12-09: background
+   audio works). The recents card cannot be dismissed reliably from adb, so
+   the owner checked it.
 2. **Destroying/backgrounding the Activity does not stop playback** — ✅.
    HOME + screen off: the media session stayed `PLAYING` and its position moved
    from 30 s to 180 s over 150 s of screen-off time (continuous).
@@ -34,7 +34,8 @@ Box: 2 sessions · Spec: docs/05-android-platform-spec.md §5, §6, §9 · Risk:
    the spec expects it to disappear (follow-up for M4).
 4. **Headset/Bluetooth buttons with the screen off** — ✅ for the wired/media
    key path: PAUSE → `PAUSED`, PLAY → `PLAYING`, NEXT → item B, PREVIOUS → item A,
-   all with the screen off. Bluetooth hardware buttons are a 🟡 human check.
+   all with the screen off. Bluetooth play/pause: ✅ (owner, 2026-12-09);
+   next/previous on Bluetooth were not exercised.
 5. **Start playback from a media button after a long background** — ✅.
    After 60 s in the background, a PLAY media key resumed playback
    (`PLAYING`, position 5.3 s) with **no** `ForegroundServiceStartNotAllowed`
@@ -47,10 +48,14 @@ Kotlin shim are needed, so the fallbacks in D-008 stay unused. (The existing
 `MainActivity.kt` is now unreferenced; it can be removed once the owner signs
 off on this structure.)
 
+## Interruption (05 §6)
+
+A phone call during playback pauses and resumes after the call ends: ✅
+(owner, 2026-12-09). Headphone unplug is still open.
+
 ## Open
 
-- 🟡 human checks: recents swipe (1), Bluetooth buttons (4), a phone call
-  during playback (interruption path, 05 §6), headphone unplug.
+- ⬜ Human checks left: headphone unplug (becoming noisy, never auto-resumes).
 - The lingering notification after a process kill (scenario 3).
 
 ## Exit
