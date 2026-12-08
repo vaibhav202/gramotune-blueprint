@@ -5,8 +5,8 @@ Live document. The first unchecked item is the next task (AGENTS.md §2). Update
 ## Now
 
 - Phase: **Spikes (S1–S7)** after M0.5
-- Next item: **S3** (gapless boundaries)
-- Blocked on owner: nothing for S3. The Nothing Phone (4a) is connected over wireless adb; the POCO M3 and the CI repository are available when needed.
+- Next item: **S4** (`audio_service` lifecycle)
+- Blocked on owner: nothing for S4. The Nothing Phone (4a) is connected over wireless adb; the POCO M3 and the CI repository are available when needed.
 - Human checks pending: none (format: `item → docs/human-checks/<file>.md`)
 
 ## Legend and rules
@@ -62,9 +62,10 @@ Live document. The first unchecked item is the next task (AGENTS.md §2). Update
   - Method: `ffigen` for `NdkMediaExtractor.h`, `NdkMediaCodec.h`, `NdkMediaFormat.h`. Decode every fixture to PCM; request float PCM; record the format the codec really produces; compare hashes (lossless) or RMS error (lossy) per 08 §3; check seek accuracy and CPU; test `AMediaExtractor_setDataSourceFd` with a `content://` fd. Emulator and POCO M3.
   - Exit: matrix in `docs/spikes/S2-decoders.md`; the supported-format list for P-01; **GO** or a proposed D-004 fallback (bundled FLAC decoder via hooks, owner approval).
   - Result: **GO** (report: `docs/spikes/S2-decoders.md`). Every valid fixture decodes through `AMediaExtractor_setDataSourceFd` on the Nothing Phone (4a), Android 17. 24-bit FLAC keeps full depth (float output, bit-exact) so D-004 is not triggered. The platform trims AAC/Opus/Vorbis/LAME-MP3 priming by itself (offset-0 match, −95…−100 dB), which the untagged MP3 is missing (−24 dB). 24-bit WAV is truncated to 16-bit and WAV output is offset by 1152 frames: the engine should read WAV with its own parser. `content://` fd handoff is deferred to S5 where jnigen exists; the fd path itself is tested.
-- [ ] ⬜ **S3 — Gapless boundaries** · box 2 · 03 §5 · risk R3 · P-02
+- [x] ✅ **S3 — Gapless boundaries** · box 2 · 03 §5 · risk R3 · P-02
   - Method: with the S2 decoders, find the delay and padding source per format (MediaFormat keys, LAME or Xing, `iTunSMPB`, Opus pre-skip). Prototype the trim planner. Measure boundary error on the continuous-sine pairs. Find out whether `MediaCodec` trims by itself on the target devices.
   - Exit: boundary error in frames per format; the formats promised sample-accurate gapless in v1.0; 03 §5 updated.
+  - Result: **GO** (report: `docs/spikes/S3-gapless.md`). The platform already trims the leading delay on the target device; the extractor exposes delay/padding for LAME MP3 (576/1566) and AAC (1024/0), none for FLAC/Opus. Residual trailing padding: AAC 478 frames, Opus 648, FLAC/MP3 0, all predicted exactly by `decoded − durationUs × rate`. `planTrim` and `TailHoldBack` implemented in `packages/engine/lib/src/timeline/trim_planner.dart` with 10 host tests. Promised formats: FLAC, MP3 (LAME), AAC, Opus; Vorbis stays best-effort. 03 §5 updated, including the finding that a pure sine cannot prove boundary continuity (the gapless suite needs a chirp or noise fixture).
 - [ ] ⬜ **S4 — `audio_service` lifecycle** · box 2 · 05 §5, §9 · risk R4
   - Method: minimal app with `audio_service` and `audio_session`; a thin handler forwards to the S1 engine isolate. Run the five scenarios in 05 §5 and the lifecycle matrix in 05 §9 on an emulator and on the POCO M3 (media keys with `adb shell input keyevent`; wired and Bluetooth headsets by hand).
   - Exit: pass or fail per scenario. **GO** or an ADR for a plugin fork or a minimal Kotlin shim (D-008).

@@ -27,6 +27,15 @@ final class MediaCodecDecoder {
   int trackPcmEncoding = 0;
   int durationUs = 0;
 
+  /// The extractor track format as text (AMediaFormat_toString), for the
+  /// delay/padding probe.
+  String trackFormatString = '';
+
+  /// Encoder delay/padding in frames when the extractor exposes them
+  /// (`encoder-delay` / `encoder-padding`), otherwise null.
+  int? encoderDelay;
+  int? encoderPadding;
+
   /// Output format, updated on INFO_OUTPUT_FORMAT_CHANGED.
   int outputSampleRate = 0;
   int outputChannels = 0;
@@ -155,6 +164,19 @@ final class MediaCodecDecoder {
             0;
         decoder.durationUs =
             _formatInt64(lib, trackFormat, lib.AMEDIAFORMAT_KEY_DURATION) ?? 0;
+        decoder.trackFormatString = lib.AMediaFormat_toString(trackFormat)
+            .cast<Utf8>()
+            .toDartString();
+        decoder.encoderDelay = _formatInt32(
+          lib,
+          trackFormat,
+          lib.AMEDIAFORMAT_KEY_ENCODER_DELAY,
+        );
+        decoder.encoderPadding = _formatInt32(
+          lib,
+          trackFormat,
+          lib.AMEDIAFORMAT_KEY_ENCODER_PADDING,
+        );
       } finally {
         lib.AMediaFormat_delete(trackFormat);
       }

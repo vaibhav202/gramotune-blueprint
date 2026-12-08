@@ -10,6 +10,27 @@ User-facing release notes are written separately at release time (M4.6, `docs/re
 ### YYYY-MM-DD — <item ids> — <one-line outcome>
 
 
+### 2026-11-24 → 2026-12-08 — S3 — Gapless boundaries: GO for FLAC, MP3, AAC, Opus
+- Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master
+- Status: ✅ done
+- Changed:
+  - `packages/engine/lib/src/spike/s3_runner.dart` (new): pair runner that dumps the extractor track format, decodes both halves, and scans the join error against the trailing trim.
+  - `packages/engine/lib/src/timeline/trim_planner.dart` (new): `TrimInfo`, `planTrim` (metadata delay/padding, platform-trim awareness, duration-based trailing) and `TailHoldBack` (preallocated ring buffer that discards the tail at end of stream).
+  - `packages/engine/test/trim_planner_test.dart` (new): 10 host tests.
+  - `app/lib/spike/spike_runner_screen.dart` (new, replaces `s2_screen.dart`): one generic runner screen for S2/S3, selected by `S2_DIR`/`S3_DIR`.
+  - `packages/engine/lib/src/mediandk/decoder.dart`: exposes the track format string and `encoder-delay`/`encoder-padding`.
+- Evidence (Nothing Phone (4a), Android 17):
+  - Metadata per format: FLAC none, Opus none, MP3 delay 576/padding 1566, AAC delay 1024/padding 0. The platform trims the leading delay itself on this device.
+  - Residual trailing padding after the platform's trims: FLAC 0, MP3 0, AAC 478, Opus 648; `durationUs × rate` predicts the valid length exactly for all of them.
+  - Join error without a trailing trim is already below the natural slope on the sine pairs, which proves a pure sine cannot validate boundary continuity: the gapless suite needs a chirp/noise fixture (recorded in 03 §5).
+  - `dart test` in packages/engine: 13 passed (3 sine + 10 planner).
+- Decisions: none.
+- Spec changes: `docs/03-engine-spec.md` §5 (measured trim sources and the sine limitation); MILESTONES S3 done + **Now** (next: S4); `docs/spikes/S3-gapless.md` (new report).
+- Open questions for the owner: none.
+- Next item: S4 (`audio_service` lifecycle)
+
+
+
 ### 2026-12-08 — S2 — NDK decoder matrix: GO; 24-bit FLAC keeps full depth
 - Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master
 - Status: ✅ done

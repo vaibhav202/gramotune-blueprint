@@ -100,13 +100,13 @@ loop while state == playing:
 
 Per item the engine needs `leadingTrimFrames` and `trailingTrimFrames`.
 
-1. Sources, in order: MediaFormat `encoder-delay` / `encoder-padding` when the extractor provides them; container tags otherwise (MP3 LAME/Xing header, MP4 `iTunSMPB`); Opus pre-skip; FLAC, Vorbis and WAV need none. **[verify, S3]** Reports about whether MediaCodec trims by itself conflict, so S3 measures boundaries with test fixtures instead of trusting either claim.
+1. Sources, in order: MediaFormat `encoder-delay` / `encoder-padding` when the extractor provides them; container tags otherwise (MP3 LAME/Xing header, MP4 `iTunSMPB`); Opus pre-skip; FLAC, Vorbis and WAV need none. **Measured (S3, `docs/spikes/S3-gapless.md`)**: the platform already trims the leading delay on the target device (the extractor exposes delay 576/padding 1566 for LAME MP3 and 1024/0 for AAC; none for FLAC/Opus), so the leading trim is zero there and the delay must not be subtracted twice. The trailing trim comes from `decoded − leading − durationUs × rate`, which matched the residual padding exactly (AAC 478, Opus 648, FLAC/MP3 0). Untagged MP3 gets no platform trim and needs a heuristic.
 2. Trailing trim uses a tail hold-back of `trailingTrimFrames` frames that is discarded at end of stream.
 3. The next item is prepared while the current one plays (extractor and codec open, first chunk decoded). At end of stream the engine appends the next item's frames (after its leading trim) directly into the same output stream.
 4. If the next item's output format (rate, channels, sample encoding) differs, the engine drains, closes and reopens the stream (D-006). A brief gap is accepted and documented in Signal Path.
 5. Repeat-one and stop-after-current are handled inside the engine, because they must stay gapless-safe.
 
-Acceptance: gapless suite passes for FLAC, MP3 (LAME tag), AAC (iTunSMPB) and Opus fixture pairs: sample-continuous sine across the boundary and exact total frame count (`docs/08-testing-spec.md` §4).
+Acceptance: gapless suite passes for FLAC, MP3 (LAME tag), AAC (iTunSMPB) and Opus fixture pairs: sample-continuity across the boundary and exact total frame count (`docs/08-testing-spec.md` §4). Continuity must be measured on a non-periodic fixture (chirp or noise): S3 showed a pure sine aligns equally well at any multiple of its period, so it cannot prove the join.
 
 ## 6. Output (AAudio via FFI)
 

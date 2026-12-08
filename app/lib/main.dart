@@ -1,22 +1,41 @@
+import 'package:engine/engine.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'spike/s1_screen.dart';
-import 'spike/s2_screen.dart';
+import 'spike/spike_runner_screen.dart';
 
 // Milestone reference for the missing pieces in this placeholder:
 // M3.1 adds the skin, M3.2 the real screens, M3.3 routing and state.
 // Strings move to ARB files when the first real screen lands (M3.2).
 
-/// Spike S2 output directory (dart-define, default empty = not running).
+/// Spike S2/S3 output directories (dart-define, default empty = not running).
 const String s2Dir = String.fromEnvironment('S2_DIR');
+const String s3Dir = String.fromEnvironment('S3_DIR');
 
 void main() {
+  if (s3Dir.isNotEmpty) {
+    runApp(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: SpikeRunnerScreen(
+          title: 'S3 · Gapless boundaries',
+          dir: s3Dir,
+          runner: runS3,
+        ),
+      ),
+    );
+    return;
+  }
   if (s2Dir.isNotEmpty) {
     runApp(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: S2Screen(dir: s2Dir),
+        home: SpikeRunnerScreen(
+          title: 'S2 · NDK decoder matrix',
+          dir: s2Dir,
+          runner: runS2,
+        ),
       ),
     );
     return;
