@@ -7,3 +7,8 @@
 /// Public API (also listed in `README.md`): the concrete `EngineHost` and the
 /// AAudio `OutputBackend` are added in M1 (docs/03-engine-spec.md).
 library;
+
+export 'src/aaudio/output.dart' show AAudioOutput, AaudioException;
+export 'src/spike/pump_isolate.dart'
+    show PumpConfig, PumpIsolate, PumpSetup, PumpStats;
+export 'src/spike/sine_source.dart' show SineSource;

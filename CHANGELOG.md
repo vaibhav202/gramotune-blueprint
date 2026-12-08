@@ -10,6 +10,32 @@ User-facing release notes are written separately at release time (M4.6, `docs/re
 ### YYYY-MM-DD — <item ids> — <one-line outcome>
 
 
+### 2026-12-08 — S1 — Dart pump under jank: GO, 0 xruns in every leg
+- Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master
+- Status: ✅ done
+- Changed:
+  - `packages/engine/tool/ffigen_aaudio.dart` (new): ffigen 23 programmatic generator for the NDK AAudio.h; `tool/gen_bindings.sh` now runs it (was a stub). Output `packages/engine/lib/src/bindings/aaudio.dart` (generated, never hand-edited).
+  - `packages/engine/lib/src/aaudio/constants.dart` (new): the AAudio enum values ffigen cannot parse (cast-style macros), transcribed from AAudio.h.
+  - `packages/engine/lib/src/aaudio/output.dart` (new): `AAudioOutput`, the stream owner (idempotent close, handle counter, read-back of every granted parameter, blocking write with timeout, pause/flush/start/state/xruns/timestamp).
+  - `packages/engine/lib/src/spike/sine_source.dart` (new): allocation-free stereo sine.
+  - `packages/engine/lib/src/spike/pump_isolate.dart` (new): `PumpIsolate`/`PumpConfig`/`PumpSetup`/`PumpStats`; the pump loop of 03 §3 in its own isolate, preallocated buffers, self-driven timestamp probe and time limit.
+  - `app/lib/spike/s1_screen.dart` (new): jank harness (100k-row list with expensive builds every frame plus allocation churn) and the manual controls; unattended mode via `S1_SECONDS`/`S1_JANK`/`S1_MODE`/`S1_PROBE` dart-defines.
+  - `app/integration_test/s1_pump_test.dart` (new): emulator leg for CI, skipped unless `S1_SECONDS` is set; `.github/workflows/ci.yml` gained the `s1_seconds` dispatch input and a job timeout.
+  - `packages/engine/test/sine_source_test.dart` (new): phase continuity across chunks, buffer reuse, int16 mapping.
+- Evidence (all on the Nothing Phone (4a), Android 17/API 37, 48 kHz stereo float, 500 ms capacity):
+  - 30 min under jank, power-saving: **0 xruns**, 0 partial, 0 errors, 86,404,800 frames; audio server records one 1802 s session.
+  - 10 min under jank, mode none: **0 xruns**, 0 partial, 0 errors, CPU 3.5–3.7 % (process, jank harness included).
+  - 10 min under jank, power-saving: **0 xruns**, 0 partial, 0 errors, CPU 3.5–7.4 %.
+  - Timestamp probe (pause/flush/seek/resume): the AAudio frame position is monotonic per stream and never resets; after a flush it advanced 9,072 frames (~189 ms) with no writes. Lag behind frames written: 409–470 ms. Conclusion recorded in the report: rebase position at every pause/flush/seek.
+  - `dart test` in packages/engine: 3 passed; `tool/check.sh` all green (host tests 19+1+3+2).
+  - The emulator leg could not run on this host (documented emulator crash); it runs in CI on demand instead and records xruns without asserting them (docs/08 §8).
+- Decisions: none. D-004 stays untriggered (no C pump needed).
+- Spec changes: MILESTONES S1 done + **Now** (next: S2); `docs/spikes/S1-dart-pump.md` (new report); engine README.
+- Open questions for the owner: none.
+- Next item: S2 (NDK decoder matrix)
+
+
+
 ### 2026-11-24 — M0.5 — Synthetic fixtures committed; manifest test added
 - Agent: Big Pickle (opencode) · Session: this conversation · Commit or branch: master, pushed to origin
 - Status: ✅ done
@@ -24,9 +50,9 @@ User-facing release notes are written separately at release time (M4.6, `docs/re
   - `dart test test/fixtures_test.dart` → 5 passed.
   - `tool/check.sh` → all green (analyze clean, docs 30 files/195 references, host tests 19 + 1 + 2 passed).
 - Decisions: none.
-- Spec changes: MILESTONES M0.5 + **Now** (next: M0.6); README fixtures section. No ADR.
+- Spec changes: MILESTONES M0.5 + **Now** (next: the S1 spike); README fixtures section. No ADR.
 - Open questions for the owner: none.
-- Next item: M0.6 (after M0.5; choose S1–S7 spike or M1 per owner priority)
+- Next item: S1 (Dart pump under jank)
 
 - Agent: <tool and model> · Session: <link or id> · Commit or branch: <ref>
 - Status: ✅ done | 🟡 done, human check pending (<docs/human-checks/file.md>) | ⛔ blocked | ⏸ parked

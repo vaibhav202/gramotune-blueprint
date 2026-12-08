@@ -16,6 +16,11 @@ on:
     # 03:00 UTC every day.
     - cron: "0 3 * * *"
   workflow_dispatch:
+    inputs:
+      s1_seconds:
+        description: "Spike S1: pump run length on the emulator in seconds (0 = skip)"
+        required: false
+        default: "0"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -65,6 +70,7 @@ jobs:
     # every push (docs/08-testing-spec.md §1: nightly and milestone branches).
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -97,4 +103,4 @@ jobs:
             -no-boot-anim
             -camera-back none
           disable-animations: true
-          script: flutter test integration_test -d emulator-5554 --flavor play --dart-define=EXPECTED_FLAVOR=play
+          script: flutter test integration_test -d emulator-5554 --flavor play --dart-define=EXPECTED_FLAVOR=play --dart-define=S1_SECONDS=${{ github.event.inputs.s1_seconds || 0 }}

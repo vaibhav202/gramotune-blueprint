@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show appFlavor;
 import 'package:ui_kit/ui_kit.dart';
+
+import 'spike/s1_screen.dart';
 
 // Milestone reference for the missing pieces in this placeholder:
 // M3.1 adds the skin, M3.2 the real screens, M3.3 routing and state.
@@ -22,14 +23,35 @@ class GramotuneApp extends StatelessWidget {
     return MaterialApp(
       title: 'Gramotune',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: SafeArea(
-          child: PlaceholderView(
-            title: 'Gramotune',
-            subtitle: 'M0.2 placeholder · ${appFlavor ?? 'unflavored'} flavor',
-          ),
-        ),
-      ),
+      home: S1Screen.autoSeconds > 0
+          ? const S1Screen()
+          : Scaffold(
+              body: SafeArea(
+                child: Column(
+                  children: <Widget>[
+                    const Expanded(
+                      child: PlaceholderView(
+                        title: 'Gramotune',
+                        subtitle: 'M0.2 placeholder',
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Builder(
+                        builder: (context) => TextButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const S1Screen(),
+                            ),
+                          ),
+                          child: const Text('S1 spike · Dart pump under jank'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
     );
   }
 }
