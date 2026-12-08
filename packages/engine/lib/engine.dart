@@ -13,5 +13,6 @@ export 'src/mediandk/decoder.dart' show MediaCodecDecoder, MediaNdkException;
 export 'src/spike/pump_isolate.dart'
     show PumpConfig, PumpIsolate, PumpSetup, PumpStats;
 export 'src/spike/s2_runner.dart' show runS2;
+export 'src/timeline/multi_click.dart' show Gesture, MultiClickDetector;
 export 'src/spike/s3_runner.dart' show runS3;
 export 'src/spike/sine_source.dart' show SineSource;

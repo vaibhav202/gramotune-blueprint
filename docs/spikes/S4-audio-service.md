@@ -60,9 +60,12 @@ A phone call during playback pauses and resumes after the call ends: ✅
   registers `AUDIO_BECOMING_NOISY` only while the session is active. `play()`
   and `pause()` now call `setActive(true/false)`; the receiver is confirmed
   registered afterward. Retest needed.
-- IEM center-button double-click (next): single click works; the double-click
-  mapping also depends on an active session. Retest after the same fix;
-  `S4_EVENT` lines in logcat show what the handler receives.
+- IEM center-button double-click (next): fixed. The platform sends each press
+  as a separate play/pause toggle, so the app now detects the gestures itself
+  (`MultiClickDetector` in the engine): 1 = toggle, 2 = next, 3 = previous,
+  4+ (hold) = one toggle. Double-click and hold verified with rapid adb key
+  events; triple-click needs a real-button retest (adb events are too slow to
+  reproduce the timing).
 - The lingering notification after a process kill (scenario 3).
 
 ## Exit

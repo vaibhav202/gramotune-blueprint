@@ -62,17 +62,17 @@ final class S4AudioHandler extends BaseAudioHandler {
           case AudioInterruptionType.unknown:
             // Remember whether we resume when the interruption ends.
             _pausedForInterruption = _playing;
-            unawaited(pause());
+            unawaited(_pauseNow());
         }
       } else if (_pausedForInterruption) {
         // Resume only if we paused because of a transient loss.
         _pausedForInterruption = false;
-        unawaited(play());
+        unawaited(_playNow());
       }
     });
     session.becomingNoisyEventStream.listen((_) {
       _log('becoming noisy');
-      unawaited(pause());
+      unawaited(_pauseNow());
     });
   }
 
@@ -105,10 +105,44 @@ final class S4AudioHandler extends BaseAudioHandler {
     );
   }
 
+  // ---- multi-click handling -------------------------------------------------
+  // The platform sends every center-button press as one play/pause toggle, so
+  // double click (next), triple click (previous) and hold are detected here.
+  final MultiClickDetector _multiClick = MultiClickDetector();
+  Timer? _clickTimer;
+  bool _firstClickWantsPlay = false;
+
   @override
   Future<void> play() async {
-    // Activate the session: becoming-noisy events and double/triple headset
-    // clicks (next/previous) are only routed to an active session.
+    _mediaClick(playRequested: true);
+  }
+
+  @override
+  Future<void> pause() async {
+    _mediaClick(playRequested: false);
+  }
+
+  void _mediaClick({required bool playRequested}) {
+    if (!_multiClick.pending) _firstClickWantsPlay = playRequested;
+    _multiClick.click();
+    _clickTimer?.cancel();
+    _clickTimer = Timer(_multiClick.window, () {
+      switch (_multiClick.resolve()) {
+        case Gesture.toggle:
+          unawaited(_firstClickWantsPlay ? _playNow() : _pauseNow());
+        case Gesture.next:
+          unawaited(skipToNext());
+        case Gesture.previous:
+          unawaited(skipToPrevious());
+        case null:
+          break;
+      }
+    });
+  }
+
+  Future<void> _playNow() async {
+    // Activate the session: becoming-noisy events are only delivered while it
+    // is active (audio_session registers its receiver on activation).
     final session = await AudioSession.instance;
     await session.setActive(true);
     if (!_started) {
@@ -144,8 +178,7 @@ final class S4AudioHandler extends BaseAudioHandler {
     });
   }
 
-  @override
-  Future<void> pause() async {
+  Future<void> _pauseNow() async {
     if (_started) _pump.command('pause');
     _broadcast(playing: false);
     final session = await AudioSession.instance;
